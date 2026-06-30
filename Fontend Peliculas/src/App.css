@@ -1,0 +1,90 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0f0f0f;
+}
+
+/* 🔥 CENTRAR APP EN UN RECUADRO */
+.container {
+    width: 90%;
+    max-width: 900px;
+    margin: 40px auto;
+    background: #181818;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+}
+
+/* TITULO */
+h2 {
+    text-align: center;
+    color: white;
+    margin-bottom: 20px;
+}
+
+/* GRID COMPACTO */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+/* CARD MÁS COMPACTA */
+.card {
+    background: #242424;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: scale(1.03);
+}
+
+/* IMAGEN LIMPIA */
+.card-img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+/* CONTENIDO */
+.card-body {
+    padding: 10px;
+}
+
+.title {
+    font-size: 15px;
+    margin: 0;
+    color: white;
+}
+
+.text {
+    font-size: 12px;
+    color: #ccc;
+}
+
+/* BOTONES PEQUEÑOS */
+.buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+}
+
+.btn {
+    border: none;
+    padding: 5px 10px;
+    border-radius: 14px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.btn.delete {
+    background: #e74c3c;
+    color: white;
+}
+
+.btn.edit {
+    background: #3498db;
+    color: white;
+}
