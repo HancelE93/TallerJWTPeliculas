@@ -23,98 +23,107 @@ import com.krakedev.taller_jwt.services.UsuarioService;
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
-	
+
 	private final UsuarioService usuarioService;
 	private final UsuarioRepository usuarioRepository;
 	private final TokenBlackListService blackListService;
-	
-	
-	
+	private final JwtUtil jwtUtil;
 
-	public AuthController(UsuarioService usuarioService, UsuarioRepository usuarioRepository,
-			TokenBlackListService blackListService) {
-		super();
+	public AuthController(
+			UsuarioService usuarioService,
+			UsuarioRepository usuarioRepository,
+			TokenBlackListService blackListService,
+			JwtUtil jwtUtil) {
 		this.usuarioService = usuarioService;
 		this.usuarioRepository = usuarioRepository;
 		this.blackListService = blackListService;
+		this.jwtUtil = jwtUtil;
 	}
 
 	@PostMapping("/registrar")
-	public ResponseEntity<?> registrar (@RequestBody Usuario usuario){
-		
-		try {
-			
-			Usuario usuarioNuevo = usuarioService.guardar(usuario);
-			
-			return ResponseEntity.status(HttpStatus.CREATED).body(usuario);
-			
-			
-		}catch(Exception e){
-			
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-					.body("Error al registrar usuario: " + e.getMessage());
+	public ResponseEntity<?> registrar(@RequestBody Usuario usuario) {
+		if (usuario.getUsername() == null || usuario.getUsername().isBlank()
+				|| usuario.getPassword() == null || usuario.getPassword().isBlank()) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body(Map.of("error", "Usuario y contraseña obligatorios"));
 		}
-		
+
+		String username = usuario.getUsername().trim();
+		if (usuarioRepository.findByUsername(username).isPresent()) {
+			return ResponseEntity.status(HttpStatus.CONFLICT)
+					.body(Map.of("error", "El nombre de usuario ya existe"));
+		}
+
+		// Por seguridad, el registro público siempre asigna rol USER
+		usuario.setUsername(username);
+		usuario.setRol("USER");
+
+		Usuario usuarioNuevo = usuarioService.guardar(usuario);
+
+		return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+				"id", usuarioNuevo.getId(),
+				"username", usuarioNuevo.getUsername(),
+				"rol", usuarioNuevo.getRol()
+		));
 	}
-	
+
 	@PostMapping("/login")
-	public ResponseEntity<?> login(@RequestBody Map<String, String>credenciales){
-		
+	public ResponseEntity<?> login(@RequestBody Map<String, String> credenciales) {
 		String username = credenciales.get("username");
 		String password = credenciales.get("password");
-		
-		boolean autenticado = usuarioService.autenticar(username, password);
-		
-		if(autenticado) {
-			
-			Usuario usuario = usuarioRepository.findByUsername(username).get();
-			
-			String token = JwtUtil.generarToken(usuario.getUsername(),usuario.getRol());
-			
-			return ResponseEntity.ok(Map.of("token",token));
-		}else {
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Usuario o contraseña incorrecta");
+
+		if (username == null || username.isBlank() || password == null || password.isBlank()) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body(Map.of("error", "Debes ingresar usuario y contraseña"));
 		}
-		
+
+		boolean autenticado = usuarioService.autenticar(username.trim(), password);
+
+		if (autenticado) {
+			Usuario usuario = usuarioRepository.findByUsername(username.trim()).orElseThrow();
+			String token = jwtUtil.generarToken(usuario.getUsername(), usuario.getRol());
+			return ResponseEntity.ok(Map.of("token", token));
+		}
+
+		return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+				.body(Map.of("error", "Usuario o contraseña incorrectos"));
 	}
-	
+
 	@GetMapping("/perfil")
-	public ResponseEntity<?> verPerfil(){
-		
+	public ResponseEntity<?> verPerfil() {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		String usuario = auth.getName();
-		String rol = auth.getAuthorities().iterator().next().getAuthority();
-		
-		return ResponseEntity.ok(Map.of("Mensaje","Bienvenido al sistema protegido por Spring Security", 
-				"Usuario", usuario, "rol_detectado",rol, "Status","Autennticado Exitosamente"));
+		String rol = auth.getAuthorities().stream()
+				.findFirst()
+				.map(a -> a.getAuthority())
+				.orElse("ROLE_USER");
+
+		return ResponseEntity.ok(Map.of(
+				"mensaje", "Bienvenido al sistema protegido por Spring Security",
+				"usuario", usuario,
+				"rol", rol,
+				"status", "activo"
+		));
 	}
-	
-	
+
 	@PostMapping("/logout")
-	public ResponseEntity<?> logout (@RequestHeader(value= "Authorization", required= false) String authHeader ){
-		
-		if(authHeader !=null && authHeader.startsWith("Bearer ")) {
-			
-		String token = authHeader.substring(7);
-		
-		blackListService.invalidarToken(token);
-		
-		return ResponseEntity.ok(Map.of("Mensaje","Sesion Cerrada Exitosamente. Token Invalidado"));
-	}else {
-		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Token no proporcionado");
+	public ResponseEntity<?> logout(@RequestHeader(value = "Authorization", required = false) String authHeader) {
+		if (authHeader != null && authHeader.startsWith("Bearer ")) {
+			String token = authHeader.substring(7);
+			blackListService.invalidarToken(token);
+			return ResponseEntity.ok(Map.of("mensaje", "Sesión cerrada exitosamente"));
+		}
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+				.body(Map.of("error", "Token no proporcionado"));
 	}
-		
-	}
-	
+
 	@GetMapping("/dashboard")
 	@PreAuthorize("hasRole('ADMIN')")
-	public ResponseEntity <?> adminDashboard(){
-		
+	public ResponseEntity<?> adminDashboard() {
 		String usuario = SecurityContextHolder.getContext().getAuthentication().getName();
-		
-		return ResponseEntity
-				.ok(Map.of("Mensaje","Bienvenido al panel secreto de administradores","admin", usuario));
+		return ResponseEntity.ok(Map.of(
+				"mensaje", "Bienvenido al panel de administradores",
+				"admin", usuario
+		));
 	}
-	
-	
 }

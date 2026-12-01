@@ -1,6 +1,5 @@
 package com.krakedev.taller_jwt.entidad;
 
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -22,66 +21,115 @@ public class Pelicula {
     @Column(nullable = false)
     private String director;
 
+    private Integer anio;
+
+    private String genero;
+
+    @Column(length = 1000)
+    private String sinopsis;
+
+    private Double calificacion;
+
+    @Column(name = "creado_por")
+    private String creadoPor;
+
+    @Column(name = "trailer_url", length = 500)
+    private String trailerUrl;
+
     @Column(name = "mime_type")
     private String mimeType;
 
-    @Column(name = "foto",columnDefinition = "bytea")
+    @Column(name = "foto", columnDefinition = "bytea")
     private byte[] foto;
 
     public Pelicula() {
-		super();
-	}
+    }
 
-	public Pelicula(String titulo, String director, String mimeType, byte[] foto) {
-		super();
-		this.titulo = titulo;
-		this.director = director;
-		this.mimeType = mimeType;
-		this.foto = foto;
-	}
+    public Integer getId() {
+        return id;
+    }
 
-	public Integer getId() {
-		return id;
-	}
+    public void setId(Integer id) {
+        this.id = id;
+    }
 
-	public void setId(Integer id) {
-		this.id = id;
-	}
+    public String getTitulo() {
+        return titulo;
+    }
 
-	public String getTitulo() {
-		return titulo;
-	}
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
+    }
 
-	public void setTitulo(String titulo) {
-		this.titulo = titulo;
-	}
+    public String getDirector() {
+        return director;
+    }
 
-	public String getDirector() {
-		return director;
-	}
+    public void setDirector(String director) {
+        this.director = director;
+    }
 
-	public void setDirector(String director) {
-		this.director = director;
-	}
+    public Integer getAnio() {
+        return anio;
+    }
 
-	public String getMimeType() {
-		return mimeType;
-	}
+    public void setAnio(Integer anio) {
+        this.anio = anio;
+    }
 
-	public void setMimeType(String mimeType) {
-		this.mimeType = mimeType;
-	}
+    public String getGenero() {
+        return genero;
+    }
 
-	public byte[] getFoto() {
-		return foto;
-	}
+    public void setGenero(String genero) {
+        this.genero = genero;
+    }
 
-	public void setFoto(byte[] foto) {
-		this.foto = foto;
-	}
-	
-	
+    public String getSinopsis() {
+        return sinopsis;
+    }
 
-    
-    
+    public void setSinopsis(String sinopsis) {
+        this.sinopsis = sinopsis;
+    }
+
+    public Double getCalificacion() {
+        return calificacion;
+    }
+
+    public void setCalificacion(Double calificacion) {
+        this.calificacion = calificacion;
+    }
+
+    public String getCreadoPor() {
+        return creadoPor;
+    }
+
+    public void setCreadoPor(String creadoPor) {
+        this.creadoPor = creadoPor;
+    }
+
+    public String getTrailerUrl() {
+        return trailerUrl;
+    }
+
+    public void setTrailerUrl(String trailerUrl) {
+        this.trailerUrl = trailerUrl;
+    }
+
+    public String getMimeType() {
+        return mimeType;
+    }
+
+    public void setMimeType(String mimeType) {
+        this.mimeType = mimeType;
+    }
+
+    public byte[] getFoto() {
+        return foto;
+    }
+
+    public void setFoto(byte[] foto) {
+        this.foto = foto;
+    }
 }

@@ -3,7 +3,6 @@ package com.krakedev.taller_jwt.security;
 import java.io.IOException;
 import java.util.Collections;
 
-
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -23,9 +22,11 @@ import jakarta.servlet.http.HttpServletResponse;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final TokenBlackListService blackListService;
+    private final JwtUtil jwtUtil;
 
-    public JwtAuthenticationFilter(TokenBlackListService blackListService) {
+    public JwtAuthenticationFilter(TokenBlackListService blackListService, JwtUtil jwtUtil) {
         this.blackListService = blackListService;
+        this.jwtUtil = jwtUtil;
     }
 
     @Override
@@ -45,25 +46,26 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = authHeader.substring(7);
 
         if (blackListService.estaInvalidado(token)) {
-
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.getWriter().write("Acceso denegado: Sesion Cerrada");
+            response.setContentType("application/json");
+            response.getWriter().write("{\"error\":\"Acceso denegado: Sesion cerrada\"}");
             return;
         }
 
-        DecodedJWT datosToken = JwtUtil.validarTiken(token);
+        DecodedJWT datosToken = jwtUtil.validarToken(token);
 
         if (datosToken != null) {
-
             String username = datosToken.getSubject();
             String rolOriginal = datosToken.getClaim("rol").asString();
+            if (rolOriginal == null || rolOriginal.isBlank()) {
+                rolOriginal = "USER";
+            }
 
             String rolSpring = rolOriginal.startsWith("ROLE_")
                     ? rolOriginal
                     : "ROLE_" + rolOriginal;
 
-            SimpleGrantedAuthority authority =
-                    new SimpleGrantedAuthority(rolSpring);
+            SimpleGrantedAuthority authority = new SimpleGrantedAuthority(rolSpring);
 
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(
@@ -71,8 +73,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             null,
                             Collections.singleton(authority));
 
-            SecurityContextHolder.getContext()
-                    .setAuthentication(authentication);
+            SecurityContextHolder.getContext().setAuthentication(authentication);
         }
 
         filterChain.doFilter(request, response);

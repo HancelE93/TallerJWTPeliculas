@@ -1,166 +1,117 @@
-# 🔐 JWT Authentication System + CRUD de Imágenes (Spring Boot + React + PostgreSQL)
+# 🎬 CineVault — Catálogo de Películas con Autenticación JWT
 
-> Proyecto full stack que combina autenticación JWT con un sistema CRUD completo de imágenes almacenadas en PostgreSQL (bytea), utilizando Spring Boot en el backend y React en el frontend.
+Aplicación **Full Stack** para la gestión de un catálogo de películas con autenticación **stateless mediante JWT**, control de roles (`USER` / `ADMIN`), sistema de favoritos por usuario y almacenamiento de carátulas en **PostgreSQL (`bytea`)**.
 
-# 🚀 OBJETIVO DEL PROYECTO
+---
 
-Este sistema integra dos módulos principales:
+## 📸 Capturas de Pantalla
 
-- 🔐 Autenticación de usuarios con JWT  
-- 🧩 CRUD completo de elementos con imágenes (Blob / bytea)
+| Login | Catálogo y Destacada |
+| :---: | :---: |
+| ![Login](docs/screenshots/login.jpg) | ![Hero y Filtros](docs/screenshots/hero.jpg) |
 
-Permite gestionar registros de un tema libre (películas, mascotas, libros, productos, etc.) con una interfaz moderna en formato Cards responsivas.
+| Grilla de Pósters | Detalle y Tráiler |
+| :---: | :---: |
+| ![Catálogo](docs/screenshots/catalogo.jpg) | ![Detalle](docs/screenshots/detalle.jpg) |
 
-# 🛠️ TECNOLOGÍAS UTILIZADAS
+---
 
-## 💻 Frontend
-- React ⚛️
-- React Router DOM
-- Fetch API
-- CSS moderno (Responsive UI + Glassmorphism)
+## ✨ Características principales
 
-## ⚙️ Backend
-- Spring Boot 🍃
-- Spring Security 🔐
-- JWT (JSON Web Token)
-- JPA / Hibernate
-- PostgreSQL
+### 🔐 Seguridad y Autenticación (Backend)
+* **Spring Security + JWT (`com.auth0:java-jwt`):** Autenticación stateless con expiración configurable y filtro personalizado (`JwtAuthenticationFilter`).
+* **Hash de contraseñas:** Encriptación con **BCrypt** en el registro y login.
+* **Blacklist de tokens:** Invalidación activa de tokens al cerrar sesión (`POST /auth/logout`).
+* **Control de roles y propiedad:** El registro público asigna rol `USER`; solo el creador de una película o un `ADMIN` puede editarla o eliminarla.
+* **Documentación interactiva:** Swagger UI disponible en `/swagger-ui.html`.
 
-# 🔐 AUTENTICACIÓN JWT
+### 🎨 Interfaz Moderna (Frontend)
+* **Catálogo estilo streaming:** Hero banner destacado, tarjetas de póster (`2:3`) con calificación, chip de género y hover overlay.
+* **Búsqueda y filtros en tiempo real:** Filtro por título/director, píldoras por género y filtro de **Favoritas ❤️**.
+* **Modales avanzados:** Vista de detalle, preview de póster al crear/editar, confirmación de eliminación y cierre con `Esc`.
+* **Experiencia de usuario:** Navbar persistente con avatar, notificaciones toast, skeletons de carga y botón **"Entrar como Usuario Demo"** en el Login.
 
-## 📌 Login
+---
 
-POST /auth/login
+## 🛠️ Stack Tecnológico
 
-{
-  "username": "usuario",
-  "password": "1234"
-}
+| Capa | Tecnologías |
+| :--- | :--- |
+| **Backend** | Java 21, Spring Boot 4, Spring Security, Spring Data JPA, Hibernate, BCrypt, Java JWT, SpringDoc OpenAPI |
+| **Base de Datos** | PostgreSQL (`bytea` para imágenes) |
+| **Frontend** | React 19, Vite, React Router DOM, CSS3 (Glassmorphism + Responsive Grid) |
 
-Respuesta:
+---
 
-{
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-}
+## 📁 Estructura del Repositorio
 
-## 🧾 Registro de usuarios
+```text
+TallerJWT/
+├── Backend Peliculas/          # API REST Spring Boot
+│   ├── src/main/java/com/krakedev/taller_jwt/
+│   │   ├── config/             # OpenApiConfig, DemoDataInitializer
+│   │   ├── controller/         # AuthController, PeliculaController
+│   │   ├── dto/                # PeliculaResponse
+│   │   ├── entidad/            # Usuario, Pelicula, Favorito
+│   │   ├── repository/         # JPA Repositories
+│   │   ├── security/           # SecurityConfig, JwtAuthenticationFilter
+│   │   └── services/           # UsuarioService, TokenBlackListService
+│   └── src/test/               # Tests unitarios (JwtUtilTest)
+└── Fontend Peliculas/          # SPA React + Vite
+    └── src/
+        ├── components/         # Navbar, ListaPeliculas, ProtectedRoute
+        ├── config/             # apiConfig.js
+        ├── context/            # AuthContext.jsx
+        └── pages/              # Login, Registrar, Perfil, GestionPeliculas
+```
 
-POST /auth/registrar
+---
 
-{
-  "username": "usuario",
-  "password": "1234",
-  "rol": "USER"
-}
+## 🚀 Cómo ejecutar en local
 
-## 🛡️ SEGURIDAD
+### Requisitos previos
+* Java 21+
+* Node.js 18+
+* PostgreSQL con una base de datos llamada `JWT_db`
 
-- Spring Security con filtro JWT  
-- Rutas protegidas  
-- Control de roles (USER / ADMIN)  
-- Sesiones stateless  
+### 1. Backend (Spring Boot)
+```powershell
+cd "Backend Peliculas"
+$env:DB_PASSWORD="tu_contraseña_de_postgres"
+.\mvnw.cmd spring-boot:run
+```
+* API disponible en `http://localhost:8080`
+* Swagger UI en `http://localhost:8080/swagger-ui.html`
 
-# 🧩 TALLER: CRUD COMPLETO DE IMÁGENES (BLOB)
+### 2. Frontend (React + Vite)
+```powershell
+cd "Fontend Peliculas"
+npm install
+npm run dev
+```
+* App disponible en `http://localhost:5173`
 
-# 🎯 OBJETIVO
+---
 
-Implementar un sistema CRUD completo utilizando:
+## 👤 Credenciales Demo (pre-cargadas al iniciar)
+| Rol | Usuario | Contraseña |
+| :--- | :--- | :--- |
+| `USER` | `demo` | `demo1234` |
+| `ADMIN` | `admin` | `admin1234` |
 
-- Spring Boot (Backend)  
-- React (Frontend)  
-- JWT (Autenticación)  
-- PostgreSQL (imágenes en bytea)  
+---
 
-# 📁 ESTRUCTURA DEL PROYECTO
+## 🔌 Endpoints principales
 
-## 🟦 Backend (Spring Boot)
-
-taller_jwt/
-├── src/main/java/com/krakedev/taller_jwt/
-│   ├── entidades/
-│   │   └── Item.java
-│   ├── controllers/
-│   │   └── ItemController.java
-│   └── repositories/
-│       └── ItemRepository.java
-
-## 🟨 Frontend (React)
-
-mi-proyecto-jwt/
-├── src/
-│   ├── components/
-│   │   └── ListaItems.jsx
-│   ├── pages/
-│   │   └── GestionItems.jsx
-│   ├── App.jsx
-│   └── index.css
-
-# 🧠 DESARROLLO DEL TALLER
-
-# 🟢 PASO 1: MODELADO DE ENTIDAD
-
-Entidad según tema libre (películas, mascotas, libros, productos).
-
-Atributos obligatorios:
-
-- id → Integer autoincremental  
-- nombre o titulo  
-- descripcion  
-- mimeType → tipo de imagen  
-- foto → byte[] (PostgreSQL bytea)  
-
-# 🔵 PASO 2: ENDPOINTS DEL BACKEND
-
-DELETE /auth/items/{id}
-
-- Elimina registro por ID  
-- Retorna 200 OK si es exitoso  
-
-PUT /auth/items/{id}
-
-- Recibe multipart/form-data  
-- Permite editar texto e imagen  
-- Si no hay nueva imagen, conserva la anterior  
-
-# 🟣 PASO 3: INTERFAZ EN REACT
-
-- Grid de Cards responsivas  
-- Imágenes desde Blob (Object URL)  
-- Información del elemento  
-- Botón eliminar  
-- Botón editar  
-
-ELIMINACIÓN:
-- fetch DELETE  
-- Actualización automática de lista  
-
-EDICIÓN:
-1. Abrir modal o formulario  
-2. Precargar datos  
-3. Editar texto e imagen  
-4. Enviar con FormData  
-5. Recargar lista  
-
-# 🎨 PASO 4: DISEÑO UI
-
-- Bordes redondeados  
-- Sombras suaves  
-- Hover effects  
-- Grid responsive  
-- Diseño limpio y profesional  
-
-# 🚀 RESULTADO FINAL
-
-✔ CRUD completo  
-✔ Autenticación JWT  
-✔ Spring Boot API REST  
-✔ React frontend moderno  
-✔ PostgreSQL con imágenes (bytea)  
-✔ Edición y eliminación dinámica  
-✔ Diseño responsive  
-
-# 🧠 CONCLUSIÓN
-
-Este proyecto representa una aplicación full stack completa que integra:
-
-Frontend → Backend → Base de datos → Seguridad JWT → UI moderna
+| Método | Ruta | Descripción |
+| :--- | :--- | :--- |
+| `POST` | `/auth/registrar` | Registro de usuario (`USER`) |
+| `POST` | `/auth/login` | Autenticación y generación de JWT |
+| `GET` | `/auth/perfil` | Datos del usuario autenticado |
+| `POST` | `/auth/logout` | Invalida el JWT actual |
+| `GET` | `/auth/peliculas` | Lista películas con estado de favorita |
+| `POST` | `/auth/peliculas/registrar` | Crea película (`multipart/form-data`) |
+| `GET` | `/auth/peliculas/{id}/foto` | Obtiene el póster en bytes |
+| `PUT` | `/auth/peliculas/{id}` | Edita película (creador o `ADMIN`) |
+| `DELETE` | `/auth/peliculas/{id}` | Elimina película (creador o `ADMIN`) |
+| `POST` | `/auth/peliculas/{id}/favorito` | Alterna favorita para el usuario |
