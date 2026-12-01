@@ -2,6 +2,11 @@
 
 Aplicación **Full Stack** para la gestión de un catálogo de películas con autenticación **stateless mediante JWT**, control de roles (`USER` / `ADMIN`), sistema de favoritos por usuario y almacenamiento de carátulas en **PostgreSQL (`bytea`)**.
 
+### 🌐 Demo en Vivo
+* **Frontend (Vercel):** https://cinevault-peliculas.vercel.app
+* **API & Swagger UI (Render):** https://cinevault-api-izb8.onrender.com/swagger-ui.html
+* *(Nota: el backend en plan gratuito de Render puede tardar ~30–50s en despertar tras inactividad.)*
+
 ---
 
 ## 📸 Capturas de Pantalla
